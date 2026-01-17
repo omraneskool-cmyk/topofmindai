@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" type="image/png" href="favicon.png?v=1">
+  <title>TopofMind AI</title>
+
+  <!-- Fonts: Instrument Sans + Instrument Serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* brand palette */
+      --bg: #060b0a;
+      --ink: #e9efe9;
+      --muted: rgba(233,239,233,0.78);
+
+      /* primary accent */
+      --green: #15c487;
+      --green-soft: rgba(21,196,135,0.22);
+      --green-faint: rgba(21,196,135,0.12);
+
+      /* surfaces */
+      --card: rgba(7, 20, 15, 0.58);
+      --card-2: rgba(8, 28, 20, 0.72);
+      --line: rgba(233,239,233,0.14);
+
+      --radius: 20px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      color: var(--ink);
+      font-family: "Instrument Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      line-height: 1.65;
+      background: radial-gradient(1100px 700px at 15% -10%, rgba(21,196,135,0.16), transparent 60%),
+                  radial-gradient(900px 600px at 85% 10%, rgba(21,196,135,0.10), transparent 60%),
+                  var(--bg);
+      overflow-x:hidden;
+    }
+
+    .atmo{ position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+    .blob{ position:absolute; filter: blur(50px); opacity: 0.65; transform: translate3d(0,0,0); animation: drift 14s ease-in-out infinite; mix-blend-mode: screen; }
+    .blob.b1{ left:-120px; top:-140px; width:520px; height:520px; animation-delay: 0s; }
+    .blob.b2{ right:-160px; top:120px; width:560px; height:560px; animation-delay: -4s; opacity:0.55; }
+    .blob.b3{ left:20%; bottom:-220px; width:640px; height:640px; animation-delay: -7s; opacity:0.45; }
+
+    @keyframes drift{ 0%{ transform: translate3d(0,0,0) scale(1); } 50%{ transform: translate3d(30px,-18px,0) scale(1.05); } 100%{ transform: translate3d(0,0,0) scale(1); } }
+
+    .grain{ position: fixed; inset: 0; pointer-events:none; z-index: 1; opacity: 0.09; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); background-size: 220px 220px; mix-blend-mode: overlay; }
+
+    .container{ position: relative; z-index: 2; max-width: 920px; margin: 0 auto; padding: 64px 24px 96px; }
+
+    .topbar{ display:flex; align-items:center; justify-content:center; gap:16px; margin-bottom: 28px; position: relative; }
+    .brand{ display:flex; align-items:center; gap:10px; font-size: 14px; font-weight: 500; opacity: 0.92; letter-spacing: 0.2px; }
+    .brand-dot{ width: 9px; height: 9px; background: var(--green); border-radius: 999px; box-shadow: 0 0 0 4px rgba(21,196,135,0.12); }
+    .logo-header{ max-width: 180px; height: auto; }
+
+    .top-cta{ display:inline-flex; align-items:center; gap:10px; padding: 12px 24px; border-radius: 8px; border: none; background: white; color: #000; text-decoration:none; font-size: 13px; font-weight: 600; transition: transform .2s ease, box-shadow .2s ease; position: absolute; right: 0; top: 0; }
+    .top-cta:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.2); }
+
+    .letter{ border-radius: var(--radius); background:
+        radial-gradient(900px 500px at 50% 35%, rgba(21,196,135,0.28), transparent 60%),
+        linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid rgba(233,239,233,0.14);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.55);
+      padding: 36px 34px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: relative;
+      overflow: hidden;
+    }
+    .letter:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:
+        radial-gradient(600px 360px at 50% 30%, rgba(21,196,135,0.22), transparent 55%),
+        radial-gradient(120% 90% at 50% 100%, rgba(0,0,0,0.45), transparent 60%);
+      pointer-events:none;
+    }
+
+    .signal{ position:absolute; left: 18px; top: 40px; bottom: 40px; width: 1px; background: linear-gradient(180deg, rgba(21,196,135,0.0), rgba(21,196,135,0.55), rgba(21,196,135,0.0)); opacity: 0.9; }
+
+    h1{ font-family: "Instrument Sans", system-ui, sans-serif; font-size: clamp(35px, 5vw, 55px); line-height: 1.05; font-weight: 600; margin: 0 0 18px; letter-spacing: -0.8px; }
+    .impact{ font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; color: var(--green); }
+    .lede{ font-size: 15.5px; color: var(--muted); margin: 0 0 18px; max-width: 66ch; }
+    p{ font-size: 15px; color: var(--muted); margin: 0 0 16px; }
+    h2{ font-style: normal; font-weight: 700; font-size: clamp(22px, 3.2vw, 27px); margin: 34px 0 14px; color: var(--ink); }
+
+    .focus-block{ margin-top: 10px; display: grid; gap: 14px; }
+    .focus-item{ padding: 14px 14px; border-radius: 14px; border: 1px solid rgba(233,239,233,0.10); background: rgba(0,0,0,0.16); font-size: 14px; color: var(--muted); }
+    .focus-item strong{ display:block; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .focus-item strong .k{ color: var(--green); font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; }
+
+    .divider{ margin: 22px 0 8px; padding: 14px 0 0; border-top: 1px solid rgba(233,239,233,0.10); color: rgba(233,239,233,0.62); }
+    .cta{ margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(233,239,233,0.12); }
+    .cta a{ display:inline-flex; align-items:center; justify-content:center; gap:10px; margin-top: 14px; padding: 12px 24px; border-radius: 8px; background: white; border: none; color: #000; text-decoration:none; font-size: 14px; font-weight: 600; transition: transform .2s ease, box-shadow .2s ease; }
+    .cta a:hover{ transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.2); }
+
+    footer{ margin-top: 18px; font-size: 12px; opacity: 0.55; text-align: center; }
+
+    /* tablet */
+    @media (max-width: 900px){
+      .container{ padding: 52px 20px 80px; }
+      .letter{ padding: 30px 26px; }
+      .signal{ left: 14px; }
+      .topbar{ margin-bottom: 22px; }
+    }
+
+    /* phone */
+    @media (max-width: 560px){
+      .container{ padding: 42px 16px 72px; }
+      .topbar{ flex-wrap: wrap; align-items: center; gap: 10px; }
+      .letter{ padding: 22px 16px; border-radius: 18px; }
+      .signal{ display:none; }
+      .focus-block{ gap: 12px; }
+      .focus-item{ padding: 12px 12px; }
+      .cta a{ width: 100%; }
+    }
+
+    /* small phones */
+    @media (max-width: 380px){
+      .container{ padding: 36px 14px 64px; }
+      .letter{ padding: 20px 14px; }
+      .signal{ left: 14px; }
+      h1{ font-size: 40px; }
+      h2{ font-size: 24px; }
+    }
+    .h-serif{ font-family: "Instrument Serif", Georgia, serif; font-style: italic; }
+  .h-sans{ font-family: "Instrument Sans", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; font-style: normal; }
+
+</style>
+</head>
+<body>
+  <div class="atmo" aria-hidden="true">
+    <svg class="blob b1" viewBox="0 0 600 600"><defs><radialGradient id="g1" cx="30%" cy="30%" r="70%"><stop offset="0%" stop-color="rgba(21,196,135,0.95)"/><stop offset="55%" stop-color="rgba(21,196,135,0.22)"/><stop offset="100%" stop-color="rgba(21,196,135,0.0)"/></radialGradient></defs><circle cx="300" cy="300" r="260" fill="url(#g1)"/></svg>
+    <svg class="blob b2" viewBox="0 0 600 600"><defs><radialGradient id="g2" cx="60%" cy="40%" r="70%"><stop offset="0%" stop-color="rgba(21,196,135,0.72)"/><stop offset="60%" stop-color="rgba(21,196,135,0.18)"/><stop offset="100%" stop-color="rgba(21,196,135,0.0)"/></radialGradient></defs><circle cx="320" cy="290" r="280" fill="url(#g2)"/></svg>
+    <svg class="blob b3" viewBox="0 0 600 600"><defs><radialGradient id="g3" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="rgba(21,196,135,0.55)"/><stop offset="65%" stop-color="rgba(21,196,135,0.14)"/><stop offset="100%" stop-color="rgba(21,196,135,0.0)"/></radialGradient></defs><circle cx="300" cy="300" r="300" fill="url(#g3)"/></svg>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <img src="logo.png" alt="TopofMind AI Logo" class="logo-header">
+      <a class="top-cta" href="form.html">Get in touch -></a>
+    </div>
+
+    <main class="letter">
+      <div class="signal" aria-hidden="true"></div>
+      <h1>AI awareness doesn't move businesses forward.<br/><span class="impact">Operational</span> AI does.</h1>
+      <p class="lede">It’s time to move from AI-curious to AI-native.</p>
+      <p>Most businesses today are surrounded by AI content, tools, and opinions. Very few turn any of it into something that actually works inside the organization.</p>
+      <p>We help teams keep AI top of mind; not as a trend or initiative, but as a capability embedded into how work gets done.</p>
+
+      <h2><span class="h-serif">At TopofMind AI</span>, <span class="h-sans">we focus on:</span></h2>
+      <div class="focus-block">
+        <div class="focus-item">
+          <strong>Identify <span class="k">leverage</span></strong>
+          Where AI can create measurable operational impact; not noise or disconnected experiments.
+        </div>
+
+        <div class="focus-item">
+          <strong>Build <span class="k">fluency</span></strong>
+          Helping teams reason with AI confidently, without bottlenecks or dependency on a few individuals.
+        </div>
+
+        <div class="focus-item">
+          <strong>Deploy <span class="k">systems</span></strong>
+          Internal tools, automations, and agents that fit existing workflows and actually get used.
+        </div>
+      </div>
+
+      <h2>How we work</h2>
+      <p>Every engagement starts with context; what you do, how decisions get made, where time, money, or attention leaks.</p>
+      <p>From there, we align on a practical path forward; sometimes focused education, sometimes consulting and system design, sometimes hands-on implementation. Often, it’s a blend.</p>
+      <p>The goal stays constant; making AI second nature inside your organization.</p>
+
+      <div class="cta">
+        <h2>Work with us</h2>
+        <p>If you’re exploring AI and want help moving from curiosity to real capability, tell us where you’re at.</p>
+        <p>We’ll ask a few questions to understand whether education, consulting, or deployment makes the most sense.</p>
+        <a href="form.html">Get in touch -></a>
+      </div>
+      <footer>© 2026 TopofMind AI</footer>
+    </main>
+  </div>
+</body>
+</html>
